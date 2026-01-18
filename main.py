@@ -7,6 +7,7 @@ from core.database import get_db
 from settings import HOST, PORT
 from users.routers import router as users_router
 from auth.routers import router as auth_router
+from notes.routers import router as notes_router
 
 
 def create_app() -> FastAPI:
@@ -24,6 +25,7 @@ def register_routers(app: FastAPI):
 
     app.include_router(users_router)
     app.include_router(auth_router)
+    app.include_router(notes_router)
 
 
 app: FastAPI= create_app()

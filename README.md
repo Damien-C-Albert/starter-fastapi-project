@@ -1,5 +1,19 @@
 # starter-fastapi-project
 
+## ABOUT
+
+What is a “Note” in our system?
+- A note is:
+    - Created by a user
+    - Owned by a user
+    - Accessible only to that user
+    - Automatically protected by auth
+- This is not just CRUD — this is auth-enforced data isolation.
+
+
+
+## SETUP
+
 ### Database migration: Alembic workflow
 - !!! only at the very beginning while app setup, first user if multiple user purpose. first time for single user purpose.
 

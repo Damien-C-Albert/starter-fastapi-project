@@ -9,6 +9,8 @@ from auth.repositories import get_session_by_id
 from users.repositories import get_user_by_id
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+# This tokenURL is purely metadata used for - SwaggerUI, API client generation, OpenAPI schema.
+# If someone wants a token, this is the endpoint to get it
 
 
 async def get_current_user(

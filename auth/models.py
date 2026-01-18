@@ -8,7 +8,9 @@ class Session(Base):
     __tablename__ = "sessions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    # user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    # Sometime for alembic migration, ForeignKey won't work. then do it manually for foreign key
+    user_id: Mapped[int] = mapped_column()
 
     refresh_token_hash: Mapped[str | None] = mapped_column(String(255))
     expires_at: Mapped[datetime]

@@ -7,6 +7,7 @@ from core.database import get_db
 from core.security import decode_access_token
 from auth.repositories import get_session_by_id
 from users.repositories import get_user_by_id
+from core.logging import logger
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 # This tokenURL is purely metadata used for - SwaggerUI, API client generation, OpenAPI schema.
@@ -44,7 +45,10 @@ async def get_current_user(
     session = await get_session_by_id(db, session_id)
 
     if not session or not session.is_active or session.expires_at < datetime.now(timezone.utc):
-    # if not session or not session.is_active or session.expires_at < datetime.utcnow():
+        logger.warning(
+            "Session invalid or revoked",
+            extra={"session_id": session_id}
+        )
         raise HTTPException(status_code=401, detail="Session expired")
 
     user = await get_user_by_id(db, int(user_id))

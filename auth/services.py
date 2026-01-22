@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from users.services import authenticate_user
 from auth.repositories import create_session, get_session_by_id
 from core.security import create_access_token
+from core.logging import logger
 
 
 async def login_user(
@@ -32,7 +33,12 @@ async def login_user(
     user = await authenticate_user(db, email=email, password=password)
 
     if not user:
+        logger.warning(
+            "Login failed: invalid credentials",
+            extra={"email": email}
+        )
         raise ValueError("Invalid email or password")
+    
         
     if not user.is_active:
         raise ValueError("Inactive user")
@@ -50,6 +56,11 @@ async def login_user(
     access_token = create_access_token(
         user_id=user.id,
         session_id=session.id,
+    )
+    
+    logger.info(
+        "User logged in",
+        extra={"user_id": user.id}
     )
 
     return {
@@ -76,4 +87,9 @@ async def logout_user(
     if session:
         session.is_active = False
         await db.commit()
+    
+    logger.info(
+        "User logged out",
+        extra={"session_id": session_id}
+    )
 

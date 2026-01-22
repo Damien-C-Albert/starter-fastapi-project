@@ -1,6 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from notes.repositories import create_note, get_notes_for_user
 
+from core.logging import logger
+
 
 async def create_user_note(
     db: AsyncSession,
@@ -26,6 +28,14 @@ async def create_user_note(
     """
     if not title.strip():
         raise ValueError("Title cannot be empty")
+    
+    logger.info(
+        "Note created",
+        extra={
+            "user_id": user_id,
+            "note_title": title
+        }
+    )
 
     return await create_note(
         db,

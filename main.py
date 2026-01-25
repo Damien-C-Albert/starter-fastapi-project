@@ -2,15 +2,46 @@ import uvicorn
 from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
+from contextlib import asynccontextmanager
 
 from core.database import get_db
 from settings import HOST, PORT
 from users.routers import router as users_router
 from auth.routers import router as auth_router
 from notes.routers import router as notes_router
+from core.database import AsyncSessionLocal
+from auth.services import cleanup_sessions
+from core.logging import logger
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Manage application lifespan events including startup cleanup and shutdown logging.
+    Args:
+        app (FastAPI): The FastAPI application instance.
+    """
+    
+    logger.info("Application startup")
+
+    # Startup logic
+    async with AsyncSessionLocal() as db:
+        await cleanup_sessions(db)
+
+    yield
+
+    # Shutdown logic
+    logger.info("Application shutdown")
 
 def create_app() -> FastAPI:
+    """
+    Creates and configures a FastAPI application.
+    This function initializes a FastAPI application instance, configures Cross-Origin Resource Sharing (CORS),
+    and registers the application's routers.
+    Returns:
+        FastAPI: An instance of the FastAPI application.
+    """
+
     app = FastAPI()
     # config cors
     register_routers(app)
@@ -28,7 +59,7 @@ def register_routers(app: FastAPI):
     app.include_router(notes_router)
 
 
-app: FastAPI= create_app()
+app: FastAPI= create_app(lifespan= lifespan)
 
 
 # Application's Health check apis below:
@@ -51,27 +82,3 @@ if __name__ == "__main__":
         port=PORT, 
         reload=True
     )
-
-
-# lifespan
-# CORS
-# loggers
-# Exception handling everywhere
-# jwt authentication
-
-# Async api
-# Sync api
-# AI feature api, eg. recommendations etc.
-# ML feature api
-
-# done
-# --------------------------
-# create flask app
-# dotenv configuration
-# db init setup
-# alembic migration
-# repository layer setup
-# service layer setup
-# router layer setup
-# Bluprint and api routers
-# Pydantic validation

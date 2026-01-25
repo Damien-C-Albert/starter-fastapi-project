@@ -61,9 +61,6 @@ def create_access_token(
         token = create_access_token(user_id=123, session_id=456)
     """
     
-    # expire = datetime.utcnow() + (
-    #     expires_delta or timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
-    # )
     expire = datetime.now(timezone.utc) + (
         expires_delta or timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
     )

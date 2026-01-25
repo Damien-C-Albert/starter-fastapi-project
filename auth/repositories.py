@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import insert, select
-from datetime import datetime, timedelta
+from sqlalchemy import insert, select, delete
+from datetime import datetime, timedelta, timezone
 
 from auth.models import Session
 
@@ -53,3 +53,16 @@ async def get_session_by_id(
     stmt = select(Session).where(Session.id == id)
     result = await db.execute(stmt)
     return result.scalar_one_or_none()  # Return one object or None if no such user
+
+async def delete_expired_sessions(db: AsyncSession) -> int:
+    """
+    Delete expired or inactive sessions.
+    Returns number of deleted rows.
+    """
+    stmt = delete(Session).where(
+        (Session.expires_at < datetime.now(timezone.utc))
+        | (Session.is_active == False)
+    )
+    result = await db.execute(stmt)
+    await db.commit()
+    return result.rowcount or 0

@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timedelta, timezone
 
 from users.services import authenticate_user
-from auth.repositories import create_session, get_session_by_id
+from auth.repositories import create_session, get_session_by_id, delete_expired_sessions
 from core.security import create_access_token
 from core.logging import logger
 
@@ -93,3 +93,11 @@ async def logout_user(
         extra={"session_id": session_id}
     )
 
+async def cleanup_sessions(db):
+    deleted = await delete_expired_sessions(db)
+
+    if deleted:
+        logger.info(
+            "Expired sessions cleaned up",
+            extra={"count": deleted}
+        )

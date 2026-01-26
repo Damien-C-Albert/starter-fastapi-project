@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from contextlib import asynccontextmanager
+from fastapi.middleware.cors import CORSMiddleware
 
 from core.database import get_db
 from settings import HOST, PORT
@@ -42,9 +43,10 @@ def create_app() -> FastAPI:
         FastAPI: An instance of the FastAPI application.
     """
 
-    app = FastAPI()
-    # config cors
+    app = FastAPI(lifespan= lifespan)
+
     register_routers(app)
+    handle_cors(app)
     return app
 
 def register_routers(app: FastAPI):
@@ -58,8 +60,20 @@ def register_routers(app: FastAPI):
     app.include_router(auth_router)
     app.include_router(notes_router)
 
+def handle_cors(app: FastAPI):
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:8000",   # frontend dev
+            # "https://yourdomain.com",  # production frontend
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-app: FastAPI= create_app(lifespan= lifespan)
+
+app: FastAPI= create_app()
 
 
 # Application's Health check apis below:

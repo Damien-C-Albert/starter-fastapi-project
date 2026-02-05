@@ -13,8 +13,7 @@ class Session(Base):
     user_id: Mapped[int] = mapped_column()
 
     refresh_token_hash: Mapped[str | None] = mapped_column(String(255))
-    expires_at: Mapped[datetime]
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     is_active: Mapped[bool] = mapped_column(default=True)
-    # created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
-    created_at: Mapped[datetime] = mapped_column(default=datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.now(timezone.utc))

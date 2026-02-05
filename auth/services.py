@@ -50,7 +50,6 @@ async def login_user(
         db,
         user_id=user.id,
         expires_at=datetime.now(timezone.utc) + timedelta(days=1),
-        # expires_at=datetime.utcnow() + timedelta(days=1),
     )
 
     access_token = create_access_token(
